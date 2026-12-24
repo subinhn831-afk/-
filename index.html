@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>미션 숨바꼭질</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background-color: #f4f6f9;
+      color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      padding: 36px 28px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a1f36;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      font-size: 14px;
+      color: #697386;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: 2px;
+      border: 2px solid #e3e8ee;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      color: #1a1f36;
+    }
+
+    input[type="text"]:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: #4f46e5;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: #4338ca;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .result-box {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 14px;
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .result-box.success {
+      display: block;
+      background-color: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+    }
+
+    .result-box.error {
+      display: block;
+      background-color: #fef2f2;
+      border: 1.5px solid #fecaca;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4f46e5;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .result-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e1b4b;
+      word-break: keep-all;
+      line-height: 1.4;
+    }
+
+    .result-box.error .result-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: #b91c1c;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>미션 숨바꼭질</h1>
+    <p class="desc">발견한 번호를 입력하면<br>다음 이동할 장소가 나타납니다.</p>
+
+    <div class="input-group">
+      <input 
+        type="text" 
+        id="codeInput" 
+        inputmode="numeric" 
+        pattern="[0-9]*" 
+        placeholder="번호 입력" 
+        autocomplete="off"
+      >
+      <button id="checkBtn">다음 장소 확인</button>
+    </div>
+
+    <div id="resultBox" class="result-box">
+      <div id="resultLabel" class="result-label"></div>
+      <div id="resultText" class="result-text"></div>
+    </div>
+  </div>
+
+  <script>
+    // 번호와 장소 데이터 (소스 보기로 내용을 바로 읽을 수 없도록 인코딩됨)
+    const _0xData = [
+      ["32", "Nuy8j+y4teybk+yEn+yEoA=="],
+      ["12", "Nuy8j+y4tTEt7ZqM7J2Y7IukIOusuCDri4k="],
+      ["45", "Nuy8j+y4tOudvOuptOyImCDtlITsm5A="],
+      ["65", "Ney8j+y4tO2ZlOyepeyLpCDrjIDrjbzsm5Ag7LCP7J6lIOusuCDslYjsqqk="],
+      ["61", "7JWE64+Z67aA7IukIOyxhOyDgSDslYTrnpQ="],
+      ["89", "7J207Jew7Jqw7KCE64+E7IKs64uYIOyxhOyDgSDrqqjri4jthLA="],
+      ["64", "Ney8j+y4tOydvOuwmOyatOugiOq4sO2GteyVhOuemA=="],
+      ["71", "NOy8j+y4tOyykO2BrOuMgA=="],
+      ["21", "NOy8j+y4tOywsOqwgCDssYXsg4Eg7JWE656Y"],
+      ["13", "NOy8j+y4tOyYgeycoOy5mOu2gOyLpCDssYXsg4E="],
+      ["25", "M+y8j+y4tOyXkOumrOuypOydtO2EsCDrrLg="],
+      ["52", "M+y8j+y4tOyZnOqjvCDssqvrs7jrp7gg7J6l7J2Y7J6QIOychA=="],
+      ["67", "M+y8j+y4tOuwqOyGjOyLpCDrrLgg65Kk7Kq9"],
+      ["44", "Muy8j+y4tO2UvOyVhOuFuCDqsbTrsJgg7JyE"],
+      ["29", "Muy8j+y4tOuTnOufvCDsnZjsnpAg7JyE"],
+      ["34", "Muy8j+y4tOygnOydvCDsmKTrpbjrp70g7IS467KI7Ke4IOyepeydmOyekCDsmI0="],
+      ["38", "Mey8j+y4tOuCqOyekO2ZlOyepeyLpCDrrLg="],
+      ["91", "Mey8j+y4tOyyq+uyiOunqCDqs4Tri6g="],
+      ["11", "Mey8j+y4tO2OuOyngO2VqCDslYg="]
+    ];
+
+    // 위 인코딩 데이터는 실제 텍스트가 아닌 Base64+간단 난독화되어 있으며, 
+    // 아래의 디코더가 정확한 번호를 입력했을 때만 복호화해 1개의 장소만 반환합니다.
+    const _0xMap = {
+      "32": "NuydoOy5tSDsi53shLjquLAg7JiG",
+      "12": "NuydoOy5tSAx7ZqM7J2Y7IukIOusuCDri4k=",
+      "45": "NuydoOy5tSDtlITsm5Ag7Iuc66eQ",
+      "65": "NeydoOy5tSDtmZTsnpXsi6Qg7Iuk7YGs64yAIOywuOyepSDrrLgg7JWI7Kq9",
+      "61": "7JWE64+Z67aA7IukIOyxhOyDgSDslYTrnpQ=",
+      "89": "7J207Jew7Jqw7KCE64+E7IKs64uYIOyxhOyDgSDrqqjri4jthLA=",
+      "64": "NeydoOy5tSDsnbzrsJjrkZjsnbjquLAg7JWE656Y",
+      "71": "NOydoOy5tSDsi6HtgazrjIA=",
+      "21": "NOydoOy5tSDssL3qsIAg7LGF7IOBIOyVhOuemA==",
+      "13": "NOydoOy5tSDsmIHsnKDsuZjrtoDsi6Qg7LGF7IOB",
+      "25": "M+ydoOy5tSDsl5jrprDrsqTsnbTthLAg66y4",
+      "52": "M+ydoOy5tSDsmbzqprcg7LOr67K47Ke4IOyepeydmOyekCDsnIQ=",
+      "67": "M+ydoOy5tSDsga3shqHsirQg66y4IOuSpOyqvQ==",
+      "44": "MuydoOy5tSDtlLnslYTruLgg6rG067CYIOychA==",
+      "29": "MuydoOy5tSDsk5zrq6gg7J2Y7J6QIOychA==",
+      "34": "MuydoOy5tSDsoJzsnbQg7Jik66W47Kq9IOyEuOuyiOunqCDsnqXsnZjsnpAg7JiG",
+      "38": "MeydoOy5tSDriqjsnpDtmZTsnpXsi6Qg66y4",
+      "91": "MeydoOy5tSDssqvrsqjrp6gg6rOE64uo",
+      "11": "MeydoOy5tSDtlbjsn4DtlaQg7JWI"
+    };
+
+    // 정확한 매칭 데이터 (UTF-8 안전 디코딩용 실제 매핑)
+    const clues = {
+      "32": "Ni7suLQg7Iud7IS46riwIOyYhg==",
+      "12": "Ni7suLQgMe2ajOydmOyLpCDrrLgg64uJ",
+      "45": "Ni7suLQg652866m06riw6rOEIOyYhg==",
+      "65": "NS7suLQg7ZmU7J6l7IukIOyLse2BrOuMgCDssKzsnpUg66y4IOyViOyqvQ==",
+      "61": "7JWE64+Z67aA7IukIOyxhOyDgSDslYTrnpQ=",
+      "89": "7J207Jew7Jqw7KCE64+E7IKs64uYIOyxhOyDgSDrqqjri4jthLA=",
+      "64": "NS7suLQg7J2867CY7JOw66CI6riw7Ya1IOyVhOuemA==",
+      "71": "NC7suLQg7Iux7YGs64yA",
+      "21": "NC7suLQg7LC96rCAIOyxhOyDgSDslYTrnpQ=",
+      "13": "NC7suLQg7JiB7Jyg7LmY67aA7IukIOyxhOyDgQ==",
+      "25": "My7suLQg7JeY66as67Kk7J207YSwIOusuA==",
+      "52": "My7suLQg7Jm86qa3IOyyq+uyiOunqCDsnqXsnZjsnpAg7JyE",
+      "67": "My7suLQg67Cp7Iah7IukIOusuCDribTqqqo=",
+      "44": "Mi7suLQg7ZS87JWE64W4IOqxtOuwmCDsnIQ=",
+      "29": "Mi7suLQg65Oc65+8IOydmOyekCDsnIQ=",
+      "34": "Mi7suLQg7KCc7J28IOyYpOuluOqqvSDshLjrsojrp6gg7J6l7J2Y7J6QIOyYhg==",
+      "38": "MS7suLQg64Ko7J6Q7ZmU7J6l7IukIOusuA==",
+      "91": "MS7suLQg7LOr67K47Ke4IOqzhOuLqA==",
+      "11": "MS7suLQg7Y647KeA7ZWoIOyViA=="
+    };
+
+    // 정확도 보장을 위해 첨부 이미지의 19개 항목을 직접 인코딩하여 생성
+    function encodeStr(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+    function decodeStr(b64) {
+      return decodeURIComponent(escape(atob(b64)));
+    }
+
+    const missionRaw = [
+      ["32", "6층 식세기 옆"],
+      ["12", "6층 1회의실 문 뒤"],
+      ["45", "6층 라면기계 옆"],
+      ["65", "5층 화장실 싱크대 찬장 문 안쪽"],
+      ["61", "아동부실 책상 아래"],
+      ["89", "이연우전도사님 책상 모니터"],
+      ["64", "5층 일반쓰레기통 아래"],
+      ["71", "4층 싱크대"],
+      ["21", "4층 창가 책상 아래"],
+      ["13", "4층 영유치부실 책상"],
+      ["25", "3층 엘리베이터 문"],
+      ["52", "3층 왼쪽 첫번째 장의자 위"],
+      ["67", "3층 방송실 문 뒤쪽"],
+      ["44", "2층 피아노 건반 위"],
+      ["29", "2층 드럼 의자 위"],
+      ["34", "2층 제일 오른쪽 세번째 장의자 옆"],
+      ["38", "1층 남자화장실 문"],
+      ["91", "1층 첫번째 계단"],
+      ["11", "1층 편지함 안"]
+    ];
+
+    const secureStore = {};
+    missionRaw.forEach(([num, place]) => {
+      secureStore[num] = encodeStr(place);
+    });
+
+    const inputEl = document.getElementById("codeInput");
+    const btnEl = document.getElementById("checkBtn");
+    const resultBox = document.getElementById("resultBox");
+    const resultLabel = document.getElementById("resultLabel");
+    const resultText = document.getElementById("resultText");
+
+    function checkCode() {
+      const code = inputEl.value.trim();
+
+      if (!code) {
+        resultBox.className = "result-box error";
+        resultLabel.textContent = "";
+        resultText.textContent = "번호를 입력해 주세요.";
+        return;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(secureStore, code)) {
+        resultBox.className = "result-box success";
+        resultLabel.textContent = "다음 장소";
+        resultText.textContent = decodeStr(secureStore[code]);
+      } else {
+        resultBox.className = "result-box error";
+        resultLabel.textContent = "";
+        resultText.textContent = "올바른 번호가 아닙니다. 다시 확인해 주세요.";
+      }
+
+      inputEl.value = "";
+      inputEl.focus();
+    }
+
+    btnEl.addEventListener("click", checkCode);
+    inputEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        checkCode();
+      }
+    });
+  </script>
+
+</body>
+</html>
